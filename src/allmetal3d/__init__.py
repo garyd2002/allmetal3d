@@ -9,15 +9,14 @@ from pathlib import Path
 
 from .utils import constants
 
-from .utils.main import predict_cli
+def ensure_torch_cuda():
+    try:
+        import torch
+    except ImportError:
+        raise ImportError("No PyTorch found, please install it")
 
-try:
-    import torch
-except ImportError:
-    raise ImportError("No PyTorch found, please install it")
-
-if torch.cuda.is_available()==False:
-    raise ImportError("No CUDA detected by PyTorch, please install a CUDA compatible PyTorch build")
+    if torch.cuda.is_available() == False:
+        raise ImportError("No CUDA detected by PyTorch, please install a CUDA compatible PyTorch build")
 
 
 
@@ -35,14 +34,15 @@ def download_file(url, filepath):
 
 home = Path.home()
 
-if not os.path.exists(str(home)+constants.weight_path):
-    os.system(f"mkdir -p {str(home)+constants.weight_path}")
+def ensure_weights():
+    if not os.path.exists(str(home) + constants.weight_path):
+        os.system(f"mkdir -p {str(home) + constants.weight_path}")
 
-for id, weight in constants.model_weights.items():
-    if not os.path.exists(str(home)+weight):
-        print(id, "weight doesn't exist, downloading from HF")
-        # download weights from GIT LFS
-        download_file(constants.download_weights[id], str(home)+weight)
+    for id, weight in constants.model_weights.items():
+        if not os.path.exists(str(home) + weight):
+            print(id, "weight doesn't exist, downloading from HF")
+            # download weights from GIT LFS
+            download_file(constants.download_weights[id], str(home) + weight)
 
 
 def predict(input_pdb=None, models="all", mode="fast", central_residue="", radius=8, threshold=7, pthreshold=0.25, batch_size=50, output_dir="./") -> tuple[str, str, str, str, dict]:
@@ -62,6 +62,10 @@ def predict(input_pdb=None, models="all", mode="fast", central_residue="", radiu
     Returns:
         tuple of path to (probefile, cubefile, probefile_water, cubefile_water) and dictionary of results with detailed output for metal predictions with location_confidence, probability for all identity and geometry classes
     """
+    from .utils.main import predict_cli
+    ensure_torch_cuda()
+    ensure_weights()
+
     if input_pdb == None:
         raise ValueError("need to provide input pdb")
     if not isinstance(input_pdb, (str, Path)) or not Path(input_pdb).is_file():
@@ -106,10 +110,10 @@ def predict(input_pdb=None, models="all", mode="fast", central_residue="", radiu
     return probefile, cubefile, probefile_water,cubefile_water, results
 
 
-from .command_line import server_cli
-
 def launch_server():
     """Launch server
     """
+    from .command_line import server_cli
+    ensure_torch_cuda()
+    ensure_weights()
     server_cli()
-
