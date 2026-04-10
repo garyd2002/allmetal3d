@@ -3,9 +3,6 @@
 import warnings
 import time
 
-
-import gradio as gr
-
 import torch
 import torch.nn as nn
 
@@ -14,8 +11,6 @@ from .helpersNew import *
 from .voxelizationNew import processStructures as processStructures
 from .voxelizationNew import voxelize_identity_location
 from .model import LocationModel, IdentityModel, WaterModel
-
-from gradio_molecule3d import Molecule3D
 
 from pathlib import Path
 
@@ -301,6 +296,8 @@ def determine_close_residues(pdb, probe, threshold=3.5):
   
 
 def predict(pdb, models, pthreshold=0.1, threshold=7, batch_size=20, mode="fast", central_residue=None, radius=8, backend="multiprocessing"):
+    import gradio as gr
+
     start_time = time.time()
 
     probefile = os.path.basename(pdb).split(".")[0] + "_metals.pdb"
@@ -611,6 +608,8 @@ def predict_cli(pdb, models, pthreshold=0.1, threshold=7, batch_size=20, mode="f
 
 
 def update_mode(mode):
+    import gradio as gr
+
     if mode in ['fast', 'all']:
         return gr.Textbox(visible=False), gr.Slider(visible=False)
     else:

@@ -1,15 +1,11 @@
 
-
-import gradio as gr
-
 from .utils.helpersNew import *
-from .utils.main import predict, predict_cli, update_mode
-
-from gradio_molecule3d import Molecule3D
-
-
 
 def server_cli():
+    import gradio as gr
+    from gradio_molecule3d import Molecule3D
+    from .utils.main import predict, update_mode
+
     with gr.Blocks() as blocks: 
         gr.Markdown("## AllMetal3D and Water3D")
         pdb = Molecule3D(label="Input PDB", showviewer=False) #gr.File("2cba.pdb",label="Upload PDB file")
@@ -56,6 +52,8 @@ def server_cli():
 import argparse
 
 def cli():
+    from .utils.main import predict_cli
+
     parser = argparse.ArgumentParser(description="AllMetal3D Command Line Interface")
     parser.add_argument("-i", "--input", help="Input PDB file", required=True)
     parser.add_argument("-a", "--models", help="Models", choices=["all", "water3d", "allmetal3d"], default="all")
@@ -69,4 +67,3 @@ def cli():
     args = parser.parse_args()
 
     predict_cli(args.input, args.models, pthreshold=args.pthreshold, threshold=args.threshold, batch_size=args.batch_size, mode=args.mode, central_residue=args.central_residue, radius=args.radius, output_dir=args.output_dir)
-

@@ -32,3 +32,35 @@ Finally, install AllMetal3D:
 ```
 pip install allmetal3d
 ```
+
+## Build and install from local source (offline/HPC)
+
+If your cluster cannot access PyPI/HuggingFace, you can build/install from a local clone:
+
+```bash
+# 1) clone/download source on a machine with network, then copy to cluster
+git clone https://github.com/lcbc-epfl/allmetal3d.git
+cd allmetal3d
+
+# 2) create env
+conda create -n allmetal3d python=3.10 -y
+conda activate allmetal3d
+
+# 3) install a CUDA-matching PyTorch (examples above)
+#    and install build backend explicitly (avoid online build isolation fetch)
+pip install poetry-core==1.9.0
+
+# 4a) editable install from source (recommended for development)
+pip install --no-build-isolation -e .
+
+# 4b) or build a wheel locally and install it
+python -m pip install build
+python -m build --wheel --no-isolation
+pip install dist/allmetal3d-*.whl
+```
+
+After installation:
+
+```bash
+allmetal3d --help
+```
